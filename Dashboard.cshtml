@@ -1,0 +1,190 @@
+
+@page "/dashboard"
+@model WeatherApplication.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Weather Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-cloud-sun"></i>
+            <span>Weather Dashboard</span>
+        </div>
+        
+        <div class="header-right">
+            <div class="search-bar">
+                <i class="fas fa-search" style="margin-right: 10px; color: rgba(255,255,255,0.6);"></i>
+                <input type="text" id="citySearchInput" placeholder="Search for a city..." value="@Model.SearchQuery">
+                <button id="searchButton" style="display: none;">Search</button>
+            </div>
+            
+            <div class="auth-buttons">
+                <button class="auth-btn login-btn">Login</button>
+                <button class="auth-btn register-btn">Register</button>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.WeatherData != null)
+    {
+        <div class="dashboard">
+            <div class="left-panel">
+                <div class="city-tabs">
+                    <div class="city-tab active">City 1</div>
+                    <div class="city-tab">City 2</div>
+                    <div class="city-tab">City 3</div>
+                </div>
+                
+                <div class="forecast-section">
+                    <div class="day-card">
+                        <div class="day-date">Today(Sun)<br>Mar 6</div>
+                        <i class="fas fa-sun weather-icon"></i>
+                        <div class="condition">Sunny</div>
+                        <div class="temp-range">16-20℃</div>
+                        <div class="aqi">AQI 67</div>
+                    </div>
+                    <div class="day-card">
+                        <div class="day-date">Mon<br>Mar 7</div>
+                        <i class="fas fa-cloud weather-icon"></i>
+                        <div class="condition">Cloudy</div>
+                        <div class="temp-range">16-22℃</div>
+                        <div class="aqi">AQI 71</div>
+                    </div>
+                    <div class="day-card">
+                        <div class="day-date">Tue<br>Mar 8</div>
+                        <i class="fas fa-bolt weather-icon"></i>
+                        <div class="condition">Lightning</div>
+                        <div class="temp-range">17-20℃</div>
+                        <div class="aqi">AQI 65</div>
+                    </div>
+                    <div class="day-card">
+                        <div class="day-date">Wed<br>Mar 9</div>
+                        <i class="fas fa-cloud-showers-heavy weather-icon"></i>
+                        <div class="condition">Heavy rain</div>
+                        <div class="temp-range">16-21℃</div>
+                        <div class="aqi">AQI 70</div>
+                    </div>
+                </div>
+                
+                <div class="city-weather-cards">
+                    <div class="city-card">
+                        <div class="city-name">City 1</div>
+                        <div class="time">09:30</div>
+                        <i class="fas fa-snowflake city-weather-icon"></i>
+                        <div class="city-condition">Snow</div>
+                        <div class="city-temp-range">-5°-0°</div>
+                        <div class="aqi">AQI 70</div>
+                    </div>
+                    <div class="city-card">
+                        <div class="city-name">City 2</div>
+                        <div class="time">09:30</div>
+                        <i class="fas fa-smog city-weather-icon"></i>
+                        <div class="city-condition">Mist</div>
+                        <div class="city-temp-range">15°-24°</div>
+                        <div class="aqi">AQI 75</div>
+                    </div>
+                    <div class="city-card">
+                        <div class="city-name">City 3</div>
+                        <div class="time">09:30</div>
+                        <i class="fas fa-sun city-weather-icon"></i>
+                        <div class="city-condition">Sunny</div>
+                        <div class="city-temp-range">20°-28°</div>
+                        <div class="aqi">AQI 60</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="current-weather">
+                    <div class="current-temp">25°</div>
+                    <div class="current-city">New York</div>
+                    <div class="current-condition">Partly Cloudy</div>
+                </div>
+                
+                <div class="hourly-forecast">
+                    <div class="hourly-title">
+                        <span>New York</span>
+                        <span>10:00 AM</span>
+                    </div>
+                    <div class="hourly-items">
+                        <div class="hour-item">
+                            <div class="hour-time">11AM</div>
+                            <div class="hour-temp">26°</div>
+                        </div>
+                        <div class="hour-item">
+                            <div class="hour-time">12PM</div>
+                            <div class="hour-temp">27°</div>
+                        </div>
+                        <div class="hour-item">
+                            <div class="hour-time">01PM</div>
+                            <div class="hour-temp">28°</div>
+                        </div>
+                        <div class="hour-item">
+                            <div class="hour-time">02PM</div>
+                            <div class="hour-temp">27°</div>
+                        </div>
+                        <div class="hour-item">
+                            <div class="hour-time">03PM</div>
+                            <div class="hour-temp">26°</div>
+                        </div>
+                        <div class="hour-item">
+                            <div class="hour-time">04PM</div>
+                            <div class="hour-temp">25°</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="weekly-forecast">
+                    <div class="weekly-title">New York</div>
+                    <div class="day-row">
+                        <div class="day-name">Mon</div>
+                        <div class="day-temp-range">28° 18°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Tue</div>
+                        <div class="day-temp-range">27° 17°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Wed</div>
+                        <div class="day-temp-range">26° 16°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Thu</div>
+                        <div class="day-temp-range">25° 15°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Fri</div>
+                        <div class="day-temp-range">24° 14°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Sat</div>
+                        <div class="day-temp-range">23° 13°</div>
+                    </div>
+                    <div class="day-row">
+                        <div class="day-name">Sun</div>
+                        <div class="day-temp-range">22° 12°</div>
+                    </div>
+                </div>
+                
+                <div class="moon-aqi">
+                    <div class="moon-phase">Full Moon</div>
+                    <div class="aqi">AQI 65</div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="error-message" style="color: white; text-align: center; padding: 50px;">
+            <h2>@Model.ErrorMessage</h2>
+            <p>Please try searching for a valid city.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/weather.js" asp-append-version="true"></script>
+}

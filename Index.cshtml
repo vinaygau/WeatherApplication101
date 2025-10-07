@@ -1,0 +1,1141 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Weather App";
+    var weather = Model.WeatherViewModel.CurrentWeather;
+}
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"
+/>
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.mi
+n.css"
+ />
+    <link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;60
+0;700&display=swap"
+ rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --text-color: #2b2d42;
+            --light-text: #f8f9fa;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --sun-color: #ff9800;
+            --rain-color: #4cc9f0;
+            --snow-color: #b3e5fc;
+            --thunder-color: #673ab7;
+            --cloudy-color: #aeb6bf;
+            --hot-color: #ff5f6d;
+            --freezing-color: #00d2ff;
+            --windy-color: #9fa8da;
+            --background-gradient: linear-gradient(135deg, #f5f7fa 0%,
+#c3cfe2 100%);
+        }
+ 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+ 
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.5s ease;
+            position: relative;
+            overflow-x: hidden;
+        }
+ 
+        /* Weather Background Classes */
+        .sunny {
+            --background-gradient: linear-gradient(135deg, #ffb347,
+#ffcc33);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #2b2d42;
+        }
+ 
+        .rainy {
+            --background-gradient: linear-gradient(135deg, #4b6cb7,
+#182848);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #f8f9fa;
+        }
+ 
+        .snow {
+            --background-gradient: linear-gradient(135deg, #e0eafc,
+#cfdef3);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-color: #2b2d42;
+        }
+ 
+        .thunderstorm {
+            --background-gradient: linear-gradient(135deg, #2c3e50,
+#000000);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #f8f9fa;
+        }
+ 
+        .cloudy {
+            --background-gradient: linear-gradient(135deg, #5d6d7e,
+#aeb6bf);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #2b2d42;
+        }
+ 
+        .hot {
+            --background-gradient: linear-gradient(135deg, #ff5f6d,
+#ffc371);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #2b2d42;
+        }
+ 
+        .freezing {
+            --background-gradient: linear-gradient(135deg, #00d2ff,
+#3a7bd5);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #f8f9fa;
+        }
+ 
+        .night {
+            --background-gradient: linear-gradient(135deg, #0b0c10,
+#1f2833);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #f8f9fa;
+        }
+ 
+        .windy {
+            --background-gradient: linear-gradient(135deg, #7986cb,
+#9fa8da);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #2b2d42;
+        }
+ 
+        /* Weather Effects */
+        .weather-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+ 
+        /* Enhanced rain effect */
+        .rain-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent, rgba(174, 194, 224,
+0.1));
+        }
+ 
+        .raindrop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: rgba(174, 194, 224, 0.7);
+            top: -20px;
+            animation: rainFall linear infinite;
+            transform-origin: bottom;
+        }
+ 
+        /* Enhanced snow effect */
+        .snow-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center,
+rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+ 
+        .snowflake {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            top: -20px;
+            filter: blur(1px);
+            animation: snowFall linear infinite;
+        }
+ 
+        /* Enhanced cloud effect */
+        .cloud-icon {
+            position: absolute;
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.8);
+            animation: cloudFloat linear infinite;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+        }
+ 
+        /* Enhanced sun effect */
+        .sun-icon {
+            position: absolute;
+            font-size: 4rem;
+            color: var(--sun-color);
+            animation: sunTravel linear infinite, sunGlow 3s ease-in-out
+infinite;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+        }
+ 
+        /* Enhanced wind effect */
+        .wind-icon {
+            position: absolute;
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.9);
+            animation: windSway 2s ease-in-out infinite;
+        }
+ 
+        /* Lightning effect */
+        .lightning-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.1);
+            opacity: 0;
+        }
+ 
+        .lightning {
+            position: absolute;
+            width: 3px;
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(255,255,255,0),
+yellow, rgba(255,255,255,0));
+            opacity: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+ 
+        /* Hot air effect */
+        .hot-air {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%,
+rgba(255,100,100,0.1) 0%, transparent 70%);
+        }
+ 
+        /* Freezing air effect */
+        .freezing-air {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%,
+rgba(100,200,255,0.1) 0%, transparent 70%);
+        }
+ 
+        /* Weather App Container */
+        .weather-app {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+ 
+        /* Header Section */
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+ 
+        .search-container {
+            width: 100%;
+        }
+ 
+        .search-form {
+            display: flex;
+            width: 100%;
+        }
+ 
+        .search-bar {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            border: none;
+            box-shadow: var(--box-shadow);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+ 
+        .search-bar:focus {
+            box-shadow: 0 0 0 2px var(--primary-color);
+            background-color: white;
+        }
+ 
+        .search-button {
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+ 
+        .search-button:hover {
+            background: var(--secondary-color);
+        }
+ 
+        /* Current Weather */
+        .current-weather {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+ 
+        .weather-condition {
+            font-size: 18px;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+ 
+        .city-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+ 
+        .temp-main {
+            font-size: 72px;
+            font-weight: 300;
+            line-height: 1;
+            margin: 10px 0;
+            position: relative;
+            display: inline-block;
+        }
+ 
+        .weather-icon {
+            font-size: 48px;
+            margin-left: 10px;
+            vertical-align: top;
+        }
+ 
+        .feels-like {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+ 
+        /* Hourly Forecast */
+        .hourly-forecast {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+ 
+        .hourly-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 10px 0;
+            scrollbar-width: thin;
+        }
+ 
+        .hourly-container::-webkit-scrollbar {
+            height: 6px;
+        }
+ 
+        .hourly-container::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+ 
+        .hourly-item {
+            min-width: 60px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+ 
+        .hourly-item:hover {
+            transform: translateY(-5px);
+        }
+ 
+        .hour-time {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+ 
+        .hour-temp {
+            font-size: 18px;
+            font-weight: 500;
+        }
+ 
+        /* Weather Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+ 
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+ 
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+ 
+        .stat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            position: relative;
+            height: auto;
+        }
+ 
+        .stat-title i {
+            font-size: 20px;
+            position: static;
+            margin-right: 8px;
+            animation: none;
+        }
+ 
+        .stat-text {
+            flex: 1;
+        }
+ 
+        .stat-value {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+ 
+        .stat-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+ 
+        /* Wind Direction */
+        .wind-direction {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px auto;
+        }
+ 
+        .wind-arrow {
+            font-size: 20px;
+            color: var(--primary-color);
+            transition: transform 0.5s ease;
+        }
+ 
+        /* Humidity Bar */
+        .humidity-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+ 
+        .humidity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+ 
+        .humidity-drops {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            overflow: hidden;
+        }
+ 
+        .drop {
+            position: absolute;
+            bottom: 0;
+            width: 6px;
+            height: 6px;
+            background-color: var(--rain-color);
+            border-radius: 50% 50% 10% 50%;
+            transform: rotate(-45deg);
+            opacity: 0;
+        }
+ 
+        /* UV Index Bar */
+        .uv-bar {
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #4caf50, #ffeb3b, #f44336);
+            border-radius: 44px;
+            margin: 10px 0;
+            position: relative;
+        }
+ 
+        .uv-indicator {
+            position: absolute;
+            top: -5px;
+            width: 4px;
+            height: 18px;
+            background: white;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transition: left 1s ease;
+        }
+ 
+        /* Error and Prompt Messages */
+        .error-message {
+            padding: 15px;
+            background-color: rgba(255, 82, 82, 0.2);
+            color: #ff5252;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+ 
+        .prompt-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+ 
+        .prompt-message i {
+            font-size: 48px;
+            opacity: 0.5;
+        }
+ 
+        /* Responsive */
+        @@media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .temp-main {
+                font-size: 60px;
+            }
+ 
+            .search-button span {
+                display: none;
+            }
+ 
+            .search-button {
+                padding: 12px;
+            }
+        }
+ 
+        /* Animation Keyframes */
+        @@keyframes rainFall {
+            0% { transform: translateY(0) translateX(0) scaleY(1);
+opacity: 1; }
+            70% { transform: translateY(70vh) translateX(10px)
+scaleY(1.2); opacity: 0.8; }
+            100% { transform: translateY(100vh) translateX(15px)
+scaleY(0.5); opacity: 0; }
+        }
+ 
+        @@keyframes snowFall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg);
+opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) translateX(30px)
+rotate(720deg); opacity: 0; }
+        }
+ 
+        @@keyframes cloudFloat {
+            0% { transform: translateX(-10vw) translateY(0) scale(0.8);
+opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateX(110vw) translateY(20px)
+scale(1.2); opacity: 0; }
+        }
+ 
+        @@keyframes sunTravel {
+            0% { transform: translateX(-100%) rotate(0deg); }
+            100% { transform: translateX(100%) rotate(360deg); }
+        }
+ 
+        @@keyframes sunGlow {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0
+0 8px rgba(255, 215, 0, 0.8)); }
+        }
+ 
+        @@keyframes windSway {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-5deg); }
+            50% { transform: translateX(5px) rotate(5deg); }
+            75% { transform: translateX(-3px) rotate(-3deg); }
+        }
+ 
+        @@keyframes waterDrop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-5px) scale(1.1); }
+        }
+ 
+        @@keyframes smokeFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+        }
+ 
+        @@keyframes pressurePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+ 
+        @@keyframes lightning-bg {
+            0% { opacity: 0; }
+            90% { opacity: 0; }
+            95% { opacity: 0.3; }
+            100% { opacity: 0; }
+        }
+ 
+        @@keyframes flash {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            20% { opacity: 0; }
+            30% { opacity: 1; }
+            40% { opacity: 0; }
+            100% { opacity: 0; }
+        }
+ 
+        @@keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+ 
+        @@keyframes heatWave {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.3; }
+        }
+ 
+        @@keyframes coldWave {
+            0% { opacity: 0.1; }
+            100% { opacity: 0.3; }
+        }
+ 
+        @@keyframes drip {
+            0% { transform: translateY(0) rotate(-45deg); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(20px) rotate(-45deg); opacity: 0;
+}
+        }
+ 
+        @@keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+ 
+        @@keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="@Model.GetWeatherBackgroundClass()">
+    <div class="weather-effects">
+        @if (weather != null)
+        {
+            @if (weather.WeatherCondition?.ToLower().Contains("rain") ==
+true)
+            {
+                <div class="rain-effect" id="rainEffect"></div>
+            }
+            else if (weather.WeatherCondition?.ToLower().Contains("snow")
+== true)
+            {
+                <div class="snow-effect" id="snowEffect"></div>
+            }
+            else if
+(
+weather.WeatherCondition?.ToLower().Contains("thunder") == true)
+            {
+                <div class="lightning-effect"></div>
+                <div class="lightning"></div>
+            }
+            else if (weather.WeatherCondition?.ToLower().Contains("clear")
+== true && weather.TimeOfDay?.ToLower() == "day")
+            {
+                <div class="sun-effect" id="sunEffect"></div>
+            }
+            else if (weather.WeatherCondition?.ToLower().Contains("hot")
+== true || ConvertToCelsius(weather.Temperature) > 35)
+            {
+                <div class="hot-air"></div>
+            }
+            else if
+(
+weather.WeatherCondition?.ToLower().Contains("freezing") == true ||
+ConvertToCelsius(weather.Temperature) < 0)
+            {
+                <div class="freezing-air"></div>
+            }
+            else if (weather.WeatherCondition?.ToLower().Contains("wind")
+== true)
+            {
+                <div class="wind-effect" id="windEffect"></div>
+            }
+            else if (weather.WeatherCondition?.ToLower().Contains("cloud")
+== true)
+            {
+                <div class="cloud-effect" id="cloudEffect"></div>
+            }
+        }
+    </div>
+ 
+    <div class="weather-app">
+        <div class="weather-header">
+            <div class="search-container">
+                <form method="post" class="search-form">
+                    <input type="text"
+                           asp-for="SearchQuery"
+                           placeholder="Search for a city..."
+                           class="search-bar"
+                           value="" />
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                        <span>Search</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+ 
+        @if (Model.WeatherViewModel.HasError)
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i>
+                @Model.WeatherViewModel.ErrorMessage
+            </div>
+        }
+        else if (weather != null)
+        {
+            <!-- Current Weather -->
+            <div class="current-weather">
+                <div
+class="weather-condition">@weather.WeatherCondition</div>
+                <h1 class="city-name">@weather.City</h1>
+                <div
+class="temp-main">@ConvertToCelsius(weather.Temperature)°C</div>
+                <i class="fas @Model.GetWeatherIcon() weather-icon"
+                   style="color:
+@Model.GetIconColor(Model.GetWeatherIcon())"></i>
+                <div class="feels-like">Feels like
+@ConvertToCelsius(weather.FeelsLike)°C</div>
+            </div>
+ 
+            <!-- Hourly Forecast -->
+            <div class="hourly-forecast">
+                <h3>Hourly Forecast</h3>
+                <div class="hourly-container">
+                    @if (weather.HourlyForecast != null)
+                    {
+                        @foreach (var hour in
+weather.HourlyForecast.Take(8))
+                        {
+                            <div class="hourly-item">
+                                <div class="hour-time">@hour.Time</div>
+                                <i class="fas @hour.Icon" style="color:
+@Model.GetIconColor(hour.Icon)"></i>
+                                <div
+class="hour-temp">@ConvertToCelsius(hour.Temperature)°C</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+ 
+            <!-- Weather Stats Grid -->
+            <div class="stats-grid">
+                <!-- Wind -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-wind wind-icon-stat"></i>
+                        <span class="stat-text">Wind</span>
+                    </div>
+                    <div class="stat-value">@weather.WindSpeed km/h</div>
+                    <div
+class="stat-description">@weather.WindDescription</div>
+                    <div class="wind-direction">
+                        <i class="fas fa-arrow-up wind-arrow"
+                           style="transform:
+rotate(
+@GetWindDirectionAngle(weather.WindDirection)deg);"></i>
+                    </div>
+                    <div class="stat-description">From
+@weather.WindDirection</div>
+                </div>
+ 
+                <!-- Humidity -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-tint humidity-icon-stat"></i>
+                        <span class="stat-text">Humidity</span>
+                    </div>
+                    <div class="stat-value">@weather.Humidity%</div>
+                    <div class="stat-description">Dew point
+@ConvertToCelsius(weather.DewPoint)°C</div>
+                    <div class="humidity-bar">
+                        <div class="humidity-fill" style="width:
+@weather.Humidity%"></div>
+                    </div>
+                    <div class="humidity-drops" id="humidityDrops"></div>
+                </div>
+ 
+                <!-- Air Quality -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-smog air-icon-stat"></i>
+                        <span class="stat-text">Air Quality</span>
+                    </div>
+                    <div class="stat-value">@weather.AirPollution</div>
+                    <div
+class="stat-description">@weather.AirQualityDescription</div>
+                </div>
+ 
+                <!-- Pressure -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-tachometer-alt
+pressure-icon-stat"
+></i>
+                        <span class="stat-text">Pressure</span>
+                    </div>
+                    <div class="stat-value">@weather.Pressure hPa</div>
+                    <div
+class="stat-description">@weather.PressureDescription</div>
+                </div>
+ 
+                <!-- UV Index -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-sun uv-icon-stat" style="color:
+var(--sun-color);"
+></i>
+                        <span class="stat-text">UV Index</span>
+                    </div>
+                    <div class="stat-value">@weather.UVIndex</div>
+                    <div
+class="stat-description">@weather.UVDescription</div>
+                    <div class="uv-bar">
+                        <div class="uv-indicator" style="left:
+@(Math.Min(weather.UVIndex * 10, 100))%"></div>
+                    </div>
+                </div>
+ 
+                <!-- Sunrise/Sunset -->
+                <div class="stat-card">
+                    <div class="stat-title">
+                        <i class="fas fa-sun sun-icon-stat" style="color:
+var(--sun-color);"
+></i>
+                        <span class="stat-text">Sunrise & Sunset</span>
+                    </div>
+                    <div class="stat-value">
+                        <div>@weather.Sunrise.ToString("hh:mm tt")</div>
+                        <div>@weather.Sunset.ToString("hh:mm tt")</div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="prompt-message">
+                <i class="fas fa-cloud-sun"></i>
+                <p>Please search for a city to view weather data</p>
+            </div>
+        }
+    </div>
+ 
+    @section Scripts {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Animate stat icons with different effects
+                const windIcon =
+document.querySelector('.wind-icon-stat');
+                if (windIcon) {
+                    windIcon.style.animation = 'windSway 3s ease-in-out
+infinite'
+;
+                }
+ 
+                const humidityIcon =
+document.querySelector('.humidity-icon-stat');
+                if (humidityIcon) {
+                    humidityIcon.style.animation = 'waterDrop 2s
+ease-in-out infinite'
+;
+                }
+ 
+                const airIcon = document.querySelector('.air-icon-stat');
+                if (airIcon) {
+                    airIcon.style.animation = 'smokeFloat 4s ease-in-out
+infinite'
+;
+                }
+ 
+                const pressureIcon =
+document.querySelector('.pressure-icon-stat');
+                if (pressureIcon) {
+                    pressureIcon.style.animation = 'pressurePulse 2s
+ease-in-out infinite'
+;
+                }
+ 
+                const uvIcon = document.querySelector('.uv-icon-stat');
+                if (uvIcon) {
+                    uvIcon.style.animation = 'sunGlow 3s ease-in-out
+infinite'
+;
+                }
+ 
+                const sunIconStat =
+document.querySelector('.sun-icon-stat');
+                if (sunIconStat) {
+                    sunIconStat.style.animation = 'sunGlow 3s ease-in-out
+infinite'
+;
+                }
+ 
+                // Enhanced weather effects
+                createEnhancedWeatherEffects();
+                createHumidityDrops(@weather?.Humidity ?? 0);
+ 
+                // Animate wind arrow
+                const windArrow = document.querySelector('.wind-arrow');
+                if (windArrow) {
+                    const angle = windArrow.style.transform.match(/\d+/) ?
+windArrow.style.transform.match(/\d+/)[0] : '0';
+                    windArrow.dataset.angle = angle;
+                    
+                    setInterval(() => {
+                        windArrow.style.transform =
+`rotate(${windArrow.dataset.angle}deg) scale(1.2)`;
+                        setTimeout(() => {
+                            windArrow.style.transform =
+`rotate(${windArrow.dataset.angle}deg) scale(1)`;
+                        }, 300);
+                    }, 2000);
+                }
+ 
+                // Animate weather icons
+                const icons = document.querySelectorAll('.weather-icon,
+.hourly-item i'
+);
+                icons.forEach(icon => {
+                    icon.style.animation = 'float 3s ease-in-out
+infinite'
+;
+                });
+            });
+ 
+            function createEnhancedWeatherEffects() {
+                // Enhanced rain effect
+                const rainEffect = document.getElementById('rainEffect');
+                if (rainEffect) {
+                    for (let i = 0; i < 100; i++) {
+                        const raindrop = document.createElement('div');
+                        raindrop.className = 'raindrop';
+                        raindrop.style.left = `${Math.random() * 100}%`;
+                        raindrop.style.animationDuration = `${0.5 +
+Math.random() * 1}s`;
+                        raindrop.style.animationDelay = `${Math.random() *
+2}s`;
+                        rainEffect.appendChild(raindrop);
+                    }
+                }
+ 
+                // Enhanced snow effect
+                const snowEffect = document.getElementById('snowEffect');
+                if (snowEffect) {
+                    for (let i = 0; i < 60; i++) {
+                        const snowflake = document.createElement('div');
+                        snowflake.className = 'snowflake';
+                        snowflake.style.left = `${Math.random() * 100}%`;
+                        snowflake.style.width = `${6 + Math.random() *
+6}px`;
+                        snowflake.style.height = snowflake.style.width;
+                        snowflake.style.animationDuration = `${5 +
+Math.random() * 10}s`;
+                        snowflake.style.animationDelay = `${Math.random()
+* 5}s`;
+                        snowEffect.appendChild(snowflake);
+                    }
+                }
+ 
+                // Enhanced sun effect
+                const sunEffect = document.getElementById('sunEffect');
+                if (sunEffect) {
+                    const sun = document.createElement('i');
+                    sun.className = 'fas fa-sun sun-icon';
+                    sun.style.top = `${10 + Math.random() * 30}%`;
+                    sun.style.animationDuration = `${30 + Math.random() *
+30}s`;
+                    sun.style.animationDelay = `${Math.random() * 5}s`;
+                    sunEffect.appendChild(sun);
+                }
+ 
+                // Enhanced wind effect
+                const windEffect = document.getElementById('windEffect');
+                if (windEffect) {
+                    for (let i = 0; i < 5; i++) {
+                        const wind = document.createElement('i');
+                        wind.className = 'fas fa-wind wind-icon';
+                        wind.style.top = `${10 + Math.random() * 30}%`;
+                        wind.style.left = `${Math.random() * 100}%`;
+                        wind.style.animationDuration = `${2 +
+Math.random() * 2}s`;
+                        wind.style.animationDelay = `${Math.random() *
+2}s`;
+                        windEffect.appendChild(wind);
+                    }
+                }
+ 
+                // Enhanced cloud effect
+                const cloudEffect =
+document.getElementById('cloudEffect');
+                if (cloudEffect) {
+                    for (let i = 0; i < 5; i++) {
+                        const cloud = document.createElement('i');
+                        cloud.className = 'fas fa-cloud cloud-icon';
+                        cloud.style.top = `${10 + Math.random() * 30}%`;
+                        cloud.style.fontSize = `${2 + Math.random() *
+3}rem`;
+                        cloud.style.animationDuration = `${40 +
+Math.random() * 40}s`;
+                        cloud.style.animationDelay = `${Math.random() *
+10}s`;
+                        cloudEffect.appendChild(cloud);
+                    }
+                }
+ 
+                // Lightning effect
+                const lightning = document.querySelector('.lightning');
+                if (lightning) {
+                    lightning.style.left = `${10 + Math.random() * 80}%`;
+                    lightning.style.animation = 'flash 0.5s linear
+infinite'
+;
+                    
+document.querySelector('.lightning-effect').style.animation =
+'lightning-bg 8s infinite';
+                }
+ 
+                // Hot air effect
+                const hotAir = document.querySelector('.hot-air');
+                if (hotAir) {
+                    hotAir.style.animation = 'heatWave 8s infinite
+alternate'
+;
+                }
+ 
+                // Freezing air effect
+                const freezingAir =
+document.querySelector('.freezing-air');
+                if (freezingAir) {
+                    freezingAir.style.animation = 'coldWave 8s infinite
+alternate'
+;
+                }
+            }
+ 
+            function createHumidityDrops(humidity) {
+                const dropsContainer =
+document.getElementById('humidityDrops');
+                if (!dropsContainer || humidity < 30) return;
+                
+                const dropCount = Math.floor(humidity / 5);
+                for (let i = 0; i < dropCount; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'drop';
+                    drop.style.left = `${Math.random() * 100}%`;
+                    drop.style.width = `${4 + Math.random() * 4}px`;
+                    drop.style.height = drop.style.width;
+                    drop.style.animationDuration = `${1 + Math.random() *
+2}s`;
+                    drop.style.animationDelay = `${Math.random() * 2}s`;
+                    dropsContainer.appendChild(drop);
+                }
+            }
+        </script>
+    }
+</body>
+</html>
+ 
+@functions {
+    private int GetWindDirectionAngle(string direction)
+    {
+        return direction?.ToUpper() switch
+        {
+            "N" => 0,
+            "NNE" => 22,
+            "NE" => 45,
+            "ENE" => 67,
+            "E" => 90,
+            "ESE" => 112,
+            "SE" => 135,
+            "SSE" => 157,
+            "S" => 180,
+            "SSW" => 202,
+            "SW" => 225,
+            "WSW" => 247,
+            "W" => 270,
+            "WNW" => 292,
+            "NW" => 315,
+            "NNW" => 337,
+            _ => 0
+        };
+    }
+ 
+    private int ConvertToCelsius(double fahrenheit)
+    {
+        return (int)Math.Round((fahrenheit - 32) * 5 / 9);
+    }
+}

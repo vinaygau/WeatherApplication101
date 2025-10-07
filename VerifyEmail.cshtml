@@ -1,0 +1,57 @@
+@page
+@model WeatherApplication.Pages.Auth.VerifyEmailModel
+@{
+    ViewData["Title"] = "Verify Email";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h2 class="auth-title">Confirm Your Email</h2>
+        <p class="auth-subtitle">A confirmation link has been sent to <strong>@Model.Input.Email</strong>. Please check your inbox and spam folder to verify your email address.</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+        @if (Model.ModelState.ContainsKey(string.Empty) && Model.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger">
+                @Model.ModelState[string.Empty]?.Errors[0].ErrorMessage
+            </div>
+        }
+
+        <div class="resend-link">
+            Didn't receive the confirmation email? 
+            <form method="post" asp-page-handler="ResendConfirmationEmail" class="d-inline">
+                <input type="hidden" asp-for="Input.Email" />
+                <button type="submit" class="btn-link auth-link p-0 align-baseline">Resend Confirmation Email</button>
+            </form>
+        </div>
+
+        <hr class="my-4" />
+
+        <h3 class="auth-subtitle">Or enter your confirmation code</h3>
+        <form method="post" asp-page-handler="VerifyCode">
+            <input type="hidden" asp-for="Input.Email" />
+            <div class="form-group">
+                <label asp-for="Input.ConfirmationCode"></label>
+                <input asp-for="Input.ConfirmationCode" class="form-control" />
+                <span asp-validation-for="Input.ConfirmationCode" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Verify Code</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

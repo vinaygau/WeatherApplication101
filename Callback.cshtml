@@ -1,0 +1,29 @@
+@page "/auth/callback"
+@model WeatherApplication.Pages.Auth.CallbackModel
+@{
+    ViewData["Title"] = "Authenticating...";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Processing Authentication...</h1>
+            <p>Please wait while we securely log you in.</p>
+        </div>
+        
+        <div class="auth-animation">
+            <div class="loading-spinner"></div>
+        </div>
+        
+        @* Error message can be displayed here if passed from server-side * @
+        <div id="error-message" class="error-message">
+            @if (!string.IsNullOrEmpty(Model.TempData["error"] as string))
+            {
+                <p>@Model.TempData["error"]</p>
+            }
+        </div>
+    </div>
+</div>
+
+@* Removed client-side JavaScript to allow server-side OnGet to handle tokens *@

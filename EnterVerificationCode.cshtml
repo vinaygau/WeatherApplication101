@@ -1,0 +1,30 @@
+@page
+@model WeatherApplication.Pages.Auth.EnterVerificationCodeModel
+@{
+    ViewData["Title"] = "Enter Verification Code";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <h2 class="auth-title">Enter Verification Code</h2>
+        <p class="auth-subtitle">Please enter the 6-digit code sent to your email address.</p>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" asp-for="Input.Email" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group floating">
+                <input asp-for="Input.Token" class="form-control otp-input" placeholder=" " />
+                <label asp-for="Input.Token"></label>
+                <span asp-validation-for="Input.Token" class="text-danger"></span>
+            </div>
+            <div class="resend-link">
+                <a asp-page-handler="ResendCode" asp-route-email="@Model.Input.Email" class="auth-link">Resend Code</a>
+            </div>
+            <button type="submit" class="btn-auth">Verify Code</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

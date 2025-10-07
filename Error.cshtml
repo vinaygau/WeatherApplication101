@@ -1,0 +1,123 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+ 
+<div class="error-container">
+    <div class="error-content">
+ 
+        <h1 class="error-title">Error</h1>
+        <h2 class="error-subtitle">An error occurred while processing your
+request.
+</h2>
+ 
+        @if (Model.ShowRequestId)
+        {
+            <p class="error-id">
+                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+ 
+        <div class="error-actions">
+            <a href="/" class="error-button">
+                <i class="fas fa-home"></i> Return Home
+            </a>
+            <button onclick="history.back()" class="error-button">
+                <i class="fas fa-arrow-left"></i> Go Back
+            </button>
+        </div>
+    </div>
+</div>
+ 
+<style>
+    .error-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        padding: 2rem;
+    }
+ 
+    .error-content {
+        max-width: 600px;
+        text-align: center;
+        background-color: var(--widget-bg-color);
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+ 
+    .error-title {
+        font-size: 2.5rem;
+        color: #ff5252;
+        margin-bottom: 1rem;
+    }
+ 
+    .error-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--text-secondary);
+    }
+ 
+    .error-id {
+        background-color: rgba(0, 0, 0, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        font-family: monospace;
+        margin-bottom: 2rem;
+        word-break: break-all;
+    }
+ 
+    .error-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+ 
+    .error-button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background-color: var(--accent-color);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+ 
+    .error-button:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+ 
+    @@media (max-width: 768px) {
+        .error-content {
+            padding: 1.5rem;
+        }
+        
+        .error-title {
+            font-size: 2rem;
+        }
+        
+        .error-subtitle {
+            font-size: 1.25rem;
+        }
+        
+        .error-actions {
+            flex-direction: column;
+        }
+        
+        .error-button {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>

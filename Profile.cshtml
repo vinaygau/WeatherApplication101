@@ -1,0 +1,82 @@
+@page
+@model WeatherApplication.Pages.Auth.ProfileModel
+@{
+    ViewData["Title"] = "Profile";
+    Layout = "_Layout";
+}
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <h1>Your Profile</h1>
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i> @* Example icon, ensure Font Awesome is linked *@
+            </div>
+        </div>
+
+        @* Display StatusMessage (for success) *@
+        @if (!string.IsNullOrEmpty(Model.StatusMessage))
+        {
+            <div class="alert alert-success" role="alert">
+                <p>@Model.StatusMessage</p>
+            </div>
+        }
+        @* Display ErrorMessage (for failures) *@
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                <p>@Model.ErrorMessage</p>
+            </div>
+        }
+
+        <form method="post" class="profile-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group floating">
+                <input asp-for="Input.FullName" class="form-control" autocomplete="name" />
+                <label asp-for="Input.FullName">Full Name</label>
+                <span asp-validation-for="Input.FullName" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group floating">
+                @* Consider making Email readonly if not intended to be changed directly from here,
+                   or ensure AuthService handles email change validation (e.g., re-verification) *@
+                <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+                <label asp-for="Input.Email">Email</label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            
+            <hr class="my-4" /> @* Separator for password section *@
+            <h4>Change Password (optional)</h4>
+
+            <div class="form-group floating">
+                <input asp-for="Input.CurrentPassword" type="password" class="form-control" autocomplete="current-password" />
+                <label asp-for="Input.CurrentPassword">Current Password</label>
+                <span asp-validation-for="Input.CurrentPassword" class="text-danger"></span>
+            </div>
+
+            <div class="form-group floating">
+                <input asp-for="Input.NewPassword" type="password" class="form-control" autocomplete="new-password" />
+                <label asp-for="Input.NewPassword">New Password</label>
+                <span asp-validation-for="Input.NewPassword" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group floating">
+                <input asp-for="Input.ConfirmPassword" type="password" class="form-control" autocomplete="new-password" />
+                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            
+            <button type="submit" class="btn-profile">
+                <span class="btn-text">Update Profile</span>
+                <span class="btn-icon">
+                    <i class="fas fa-save"></i> @* Example icon, ensure Font Awesome is linked *@
+                </span>
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
